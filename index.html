@@ -142,6 +142,24 @@ footer .link{color:var(--muted);font-size:15px;justify-self:start}
 .kk.on{color:var(--blue);background:var(--blue-soft);border-color:var(--blue)}
 .yours{margin:8px 0 0;color:var(--muted)}
 
+/* Relier */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:16px}
+.mi{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:10px 10px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;font-size:16px;line-height:1.3;touch-action:manipulation;transition:background-color .15s,border-color .15s}
+.mi.gr{font-size:21px;line-height:1.25}
+.mgrid.qa .mi{justify-content:flex-start;text-align:left;padding:10px 12px}
+.mgrid.qa .mi.gr{font-size:18px}
+.mi.sel{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--blue)}
+.mi.bad{border-color:var(--wrong);background:var(--wrong-soft);animation:shake .3s}
+.mi.ok,.mi:disabled{border-color:var(--right);background:var(--right-soft);color:var(--ink);opacity:1;cursor:default}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.mi.bad{animation:none}}
+.qal{list-style:none;margin:12px 0 0;padding:0}
+.qal li{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--right) 25%,transparent)}
+.qs{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.qs .gr{font-size:19px;line-height:1.3}
+.qs .ans{padding-left:16px}
+.qf{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--muted)}
+
 /* Statistiques */
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 8px}
 .tile-s{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -439,6 +457,137 @@ const LEVELS = [
 ];
 
 /* =====================================================================
+   RELIER : questions et répliques avec leur réponse, par unité
+   [question, réponse, question en français, réponse en français, étiquettes]
+   Chaque réponse ne convient qu’à sa question. Les étiquettes signalent des
+   paires d’unités différentes qui pourraient se confondre : elles ne sont
+   jamais proposées dans la même grille.
+   ===================================================================== */
+const QA={
+"1.1":[
+  ["Τι κάνεις;","Καλά, ευχαριστώ. Εσύ;","Comment vas-tu ?","Bien, merci. Et toi ?","howru"],
+  ["Ευχαριστώ πολύ!","Παρακαλώ!","Merci beaucoup !","De rien !"],
+  ["Καταλαβαίνεις;","Όχι, δεν καταλαβαίνω.","Tu comprends ?","Non, je ne comprends pas."],
+  ["Συγγνώμη!","Δεν πειράζει.","Pardon !","Ce n’est pas grave."],
+  ["Καλημέρα, Νίκο!","Καλημέρα, Άννα!","Bonjour, Nikos !","Bonjour, Anna !"],
+  ["Καληνύχτα!","Καληνύχτα, όνειρα γλυκά!","Bonne nuit !","Bonne nuit, fais de beaux rêves !"]],
+"1.2":[
+  ["Πώς σε λένε;","Με λένε Πέτρο.","Comment t’appelles-tu ?","Je m’appelle Pierre."],
+  ["Από πού είσαι;","Από τη Γαλλία.","D’où viens-tu ?","De France."],
+  ["Ποιος είναι αυτός;","Αυτός είναι ο Νίκος.","Qui est-ce (lui) ?","C’est Nikos."],
+  ["Ποια είναι αυτή;","Αυτή είναι η Άννα.","Qui est-ce (elle) ?","C’est Anna."],
+  ["Είσαι Γαλλίδα;","Ναι, είμαι Γαλλίδα.","Tu es française ?","Oui, je suis française."],
+  ["Χαίρω πολύ!","Κι εγώ!","Enchanté !","Moi aussi !"]],
+"1.3":[
+  ["Πόσο κάνουν δύο και τρία;","Πέντε.","Combien font deux et trois ?","Cinq."],
+  ["Πόσο κάνουν τέσσερα και τέσσερα;","Οχτώ.","Combien font quatre et quatre ?","Huit."],
+  ["Πόσο κάνουν έξι και τρία;","Εννιά.","Combien font six et trois ?","Neuf."],
+  ["Πόσο κάνουν ένα και ένα;","Δύο.","Combien font un et un ?","Deux."],
+  ["Πόσο κάνουν πέντε και πέντε;","Δέκα.","Combien font cinq et cinq ?","Dix."],
+  ["Ένα νερό, παρακαλώ.","Αμέσως!","Une eau, s’il vous plaît.","Tout de suite !","order"]],
+"1.4":[
+  ["Έχεις αδέλφια;","Ναι, έναν αδελφό και μία αδελφή.","As-tu des frères et sœurs ?","Oui, un frère et une sœur."],
+  ["Έχεις παιδιά;","Ναι, έναν γιο και μία κόρη.","As-tu des enfants ?","Oui, un fils et une fille."],
+  ["Πού είναι ο αδελφός σου;","Ο αδελφός μου είναι στην Αθήνα.","Où est ton frère ?","Mon frère est à Athènes."],
+  ["Αυτή είναι η κόρη σου;","Ναι, είναι η κόρη μου.","C’est ta fille ?","Oui, c’est ma fille."],
+  ["Αυτός είναι ο πατέρας σου;","Όχι, είναι ο άντρας μου!","C’est ton père ?","Non, c’est mon mari !"],
+  ["Τι κάνει η οικογένειά σου;","Η οικογένειά μου είναι καλά.","Comment va ta famille ?","Ma famille va bien.","howru"]],
+"1.5":[
+  ["Τι θέλεις να πιεις;","Ένα τσάι, παρακαλώ.","Que veux-tu boire ?","Un thé, s’il te plaît.","drink"],
+  ["Θέλετε και κάτι να φάτε;","Ναι, ένα γλυκό.","Voulez-vous aussi manger quelque chose ?","Oui, un dessert.","else"],
+  ["Πίνεις κρασί;","Όχι, δεν πίνω κρασί.","Tu bois du vin ?","Non, je ne bois pas de vin.","eat"],
+  ["Τι πίνει η Άννα;","Η Άννα πίνει μπίρα.","Que boit Anna ?","Anna boit une bière.","drink"],
+  ["Τον λογαριασμό, παρακαλώ.","Ορίστε, δέκα ευρώ.","L’addition, s’il vous plaît.","Voici, dix euros.","price order"]],
+"1.6":[
+  ["Πού είναι η παραλία;","Η παραλία είναι εκεί.","Où est la plage ?","La plage est là-bas."],
+  ["Πού είναι το ξενοδοχείο;","Το ξενοδοχείο είναι εδώ.","Où est l’hôtel ?","L’hôtel est ici."],
+  ["Υπάρχει ένα εστιατόριο εδώ;","Ναι, υπάρχει ένα καλό εστιατόριο.","Y a-t-il un restaurant ici ?","Oui, il y a un bon restaurant."],
+  ["Είναι μακριά το μουσείο;","Όχι, πέντε λεπτά.","Le musée est loin ?","Non, cinq minutes."],
+  ["Το σπίτι σου είναι εδώ;","Όχι, το σπίτι μου είναι εκεί.","Ta maison est ici ?","Non, ma maison est là-bas."]],
+"2.1":[
+  ["Μιλάς ελληνικά;","Λίγα, αλλά μαθαίνω!","Tu parles grec ?","Un peu, mais j’apprends !"],
+  ["Τι ώρα ξυπνάς;","Στις επτά.","À quelle heure te réveilles-tu ?","À sept heures.","hour"],
+  ["Πού δουλεύεις;","Σε ένα γραφείο.","Où travailles-tu ?","Dans un bureau.","go"],
+  ["Τι διαβάζεις;","Ένα βιβλίο για την Ελλάδα.","Que lis-tu ?","Un livre sur la Grèce."],
+  ["Τρως το πρωί;","Όχι, το πρωί πίνω μόνο καφέ.","Tu manges le matin ?","Non, le matin je ne bois qu’un café.","eat"],
+  ["Αγαπάς την Ελλάδα;","Πολύ! Αγαπάω τα νησιά.","Tu aimes la Grèce ?","Beaucoup ! J’adore les îles.","like"]],
+"2.2":[
+  ["Τι ώρα είναι;","Είναι τρεις η ώρα.","Quelle heure est-il ?","Il est trois heures.","hour"],
+  ["Τι μέρα είναι σήμερα;","Σήμερα είναι Τρίτη.","Quel jour sommes-nous aujourd’hui ?","Aujourd’hui, c’est mardi."],
+  ["Τι μέρα είναι αύριο;","Αύριο είναι Παρασκευή.","Quel jour serons-nous demain ?","Demain, c’est vendredi."],
+  ["Είσαι ελεύθερος την Πέμπτη;","Όχι, δουλεύω. Το Σάββατο;","Tu es libre jeudi ?","Non, je travaille. Samedi ?","maybe"],
+  ["Βλέπεις τον Νίκο σήμερα;","Ναι, βλέπω τον Νίκο το βράδυ.","Tu vois Nikos aujourd’hui ?","Oui, je vois Nikos ce soir."]],
+"2.3":[
+  ["Πόσο κάνουν τα μήλα;","Δύο ευρώ το κιλό.","Combien coûtent les pommes ?","Deux euros le kilo.","price"],
+  ["Έχετε φρέσκο ψάρι;","Ναι, από σήμερα το πρωί.","Avez-vous du poisson frais ?","Oui, de ce matin."],
+  ["Τι αγοράζεις;","Ψωμί, τυρί και αυγά.","Qu’achètes-tu ?","Du pain, du fromage et des œufs."],
+  ["Πόσα αυγά θέλετε;","Έξι, παρακαλώ.","Combien d’œufs voulez-vous ?","Six, s’il vous plaît."],
+  ["Τίποτα άλλο;","Όχι, ευχαριστώ, αυτά.","Autre chose ?","Non merci, ce sera tout.","else"],
+  ["Τρως κρέας;","Όχι, τρώω μόνο ψάρι.","Tu manges de la viande ?","Non, je ne mange que du poisson.","eat"]],
+"2.4":[
+  ["Πώς είναι το ξενοδοχείο σου;","Μικρό αλλά ωραίο.","Comment est ton hôtel ?","Petit mais beau."],
+  ["Πώς είναι η θάλασσα σήμερα;","Κρύα, αλλά ωραία!","Comment est la mer aujourd’hui ?","Froide, mais belle !"],
+  ["Είναι ακριβό το εστιατόριο;","Όχι, είναι φτηνό.","Le restaurant est cher ?","Non, il est bon marché."],
+  ["Είναι καινούργιο το αυτοκίνητο;","Όχι, είναι παλιό.","La voiture est neuve ?","Non, elle est vieille."],
+  ["Είναι μεγάλη η πόλη;","Ναι, πολύ μεγάλη.","La ville est grande ?","Oui, très grande."],
+  ["Πώς είναι ο καφές;","Πολύ ζεστός!","Comment est le café ?","Très chaud !"]],
+"2.5":[
+  ["Πού πας;","Πάω στο λιμάνι.","Où vas-tu ?","Je vais au port.","go"],
+  ["Πώς πας στο νησί;","Με το πλοίο.","Comment vas-tu sur l’île ?","En bateau."],
+  ["Τι ώρα φεύγει το πλοίο;","Στις δέκα.","À quelle heure part le bateau ?","À dix heures.","hour"],
+  ["Ένα εισιτήριο για την Πάρο, παρακαλώ.","Για σήμερα;","Un billet pour Paros, s’il vous plaît.","Pour aujourd’hui ?"],
+  ["Πού είναι το αεροδρόμιο;","Το αεροδρόμιο είναι μακριά.","Où est l’aéroport ?","L’aéroport est loin."]],
+"2.6":[
+  ["Μπορώ να πληρώσω με κάρτα;","Όχι, μόνο μετρητά.","Puis-je payer par carte ?","Non, seulement en espèces."],
+  ["Έχετε ένα ελεύθερο δωμάτιο;","Ναι, για πόσες νύχτες;","Avez-vous une chambre libre ?","Oui, pour combien de nuits ?"],
+  ["Είναι ανοιχτό το μουσείο;","Όχι, σήμερα είναι κλειστό.","Le musée est ouvert ?","Non, aujourd’hui il est fermé."],
+  ["Μπορείτε να με βοηθήσετε;","Βεβαίως, πού θέλετε να πάτε;","Pouvez-vous m’aider ?","Bien sûr, où voulez-vous aller ?"],
+  ["Πού είναι το κλειδί μου;","Ορίστε το κλειδί σας.","Où est ma clé ?","Voici votre clé."],
+  ["Χρειάζομαι έναν γιατρό.","Ο γιατρός έρχεται αμέσως.","J’ai besoin d’un médecin.","Le médecin arrive tout de suite."]],
+"3.1":[
+  ["Τι έκανες χθες;","Πήγα στην Ακρόπολη.","Qu’as-tu fait hier ?","Je suis allé à l’Acropole.","pastdo"],
+  ["Πού φάγατε;","Σε μια ταβέρνα στην Πλάκα.","Où avez-vous mangé ?","Dans une taverne à Plaka."],
+  ["Τι ήπιες;","Ήπια ένα κρασί.","Qu’as-tu bu ?","J’ai bu un verre de vin.","drink"],
+  ["Είδες την ταινία;","Ναι, είδα την ταινία χθες.","As-tu vu le film ?","Oui, j’ai vu le film hier."],
+  ["Πού ήσουν πέρσι;","Πέρσι ήμουν στην Κρήτη.","Où étais-tu l’an dernier ?","L’an dernier, j’étais en Crète."],
+  ["Τι είπε ο Νίκος;","Είπε «καλημέρα».","Qu’a dit Nikos ?","Il a dit « bonjour »."]],
+"3.2":[
+  ["Τι θα κάνεις αύριο;","Θα πάω στη θάλασσα.","Que feras-tu demain ?","J’irai à la mer.","go"],
+  ["Πότε θα φύγεις;","Θα φύγω μεθαύριο το πρωί.","Quand partiras-tu ?","Je partirai après-demain matin."],
+  ["Πόσο καιρό θα μείνετε;","Δύο εβδομάδες.","Combien de temps resterez-vous ?","Deux semaines.","duration"],
+  ["Πού θα πάτε το καλοκαίρι;","Θα πάμε στη Νάξο.","Où irez-vous cet été ?","Nous irons à Naxos.","go"],
+  ["Θα έρθεις μαζί μας;","Ίσως, δεν ξέρω ακόμα.","Tu viendras avec nous ?","Peut-être, je ne sais pas encore.","maybe"]],
+"3.3":[
+  ["Σου αρέσουν τα νησιά;","Ναι, μου αρέσουν πολύ!","Tu aimes les îles ?","Oui, je les aime beaucoup !","like"],
+  ["Σου αρέσει ο καφές;","Όχι, δεν μου αρέσει καθόλου.","Tu aimes le café ?","Non, pas du tout.","like"],
+  ["Της αρέσει η μουσική;","Ναι, της αρέσει πολύ.","Elle aime la musique ?","Oui, elle l’aime beaucoup.","like"],
+  ["Του αρέσει ο χορός;","Όχι, του αρέσουν τα βιβλία.","Il aime la danse ?","Non, il préfère les livres.","like"],
+  ["Σας αρέσει το φαγητό;","Ναι, μας αρέσει πολύ!","Vous aimez la cuisine ?","Oui, nous l’aimons beaucoup !","like"],
+  ["Τι μουσική σου αρέσει;","Η ελληνική μουσική.","Quelle musique aimes-tu ?","La musique grecque.","like"]],
+"3.4":[
+  ["Τι έχεις;","Με πονάει το κεφάλι.","Qu’est-ce que tu as ?","J’ai mal à la tête.","howru"],
+  ["Έχεις πυρετό;","Ναι, έχω πυρετό από χθες.","Tu as de la fièvre ?","Oui, j’ai de la fièvre depuis hier."],
+  ["Πού είναι το φαρμακείο;","Το φαρμακείο είναι εκεί, δεξιά.","Où est la pharmacie ?","La pharmacie est là-bas, à droite."],
+  ["Ξέρεις τον γιατρό;","Ναι, τον ξέρω καλά.","Tu connais le médecin ?","Oui, je le connais bien."],
+  ["Ξέρεις την Ελένη;","Όχι, δεν την ξέρω.","Tu connais Hélène ?","Non, je ne la connais pas."],
+  ["Είσαι κουρασμένη;","Ναι, πολύ κουρασμένη.","Tu es fatiguée ?","Oui, très fatiguée."]],
+"3.5":[
+  ["Τι καιρό κάνει;","Βρέχει και κάνει κρύο.","Quel temps fait-il ?","Il pleut et il fait froid."],
+  ["Θα βρέξει αύριο;","Όχι, αύριο θα έχει ήλιο.","Va-t-il pleuvoir demain ?","Non, demain il y aura du soleil.","maybe"],
+  ["Ποια εποχή σου αρέσει;","Η άνοιξη.","Quelle saison aimes-tu ?","Le printemps."],
+  ["Ποια πόλη είναι πιο μεγάλη;","Η Αθήνα είναι πιο μεγάλη από την Πάτρα.","Quelle ville est la plus grande ?","Athènes est plus grande que Patras."],
+  ["Κάνει κρύο τον χειμώνα;","Ναι, κάνει πολύ κρύο.","Fait-il froid en hiver ?","Oui, il fait très froid."],
+  ["Ποιος μήνας είναι πιο ζεστός;","Ο Αύγουστος.","Quel mois est le plus chaud ?","Août."]],
+"3.6":[
+  ["Γιατί μαθαίνεις ελληνικά;","Γιατί πάω στην Ελλάδα κάθε καλοκαίρι.","Pourquoi apprends-tu le grec ?","Parce que je vais en Grèce chaque été."],
+  ["Γιατί δεν ήρθες χθες;","Γιατί ήμουν άρρωστος.","Pourquoi n’es-tu pas venu hier ?","Parce que j’étais malade."],
+  ["Πας συχνά στη θάλασσα;","Ναι, πάντα το καλοκαίρι.","Tu vas souvent à la mer ?","Oui, toujours l’été."],
+  ["Τι κάνατε μετά;","Μετά πήγαμε για φαγητό.","Qu’avez-vous fait ensuite ?","Ensuite, nous sommes allés manger.","pastdo"],
+  ["Πότε ξεκίνησες τα ελληνικά;","Πριν από λίγο καιρό.","Quand as-tu commencé le grec ?","Il y a peu de temps.","duration"],
+  ["Πού έμενες όταν ήσουν παιδί;","Όταν ήμουν παιδί, έμενα στη Λιόν.","Où habitais-tu quand tu étais enfant ?","Enfant, j’habitais à Lyon."]]
+};
+
+/* =====================================================================
    INDEX
    ===================================================================== */
 const UNITS=[];
@@ -447,6 +596,7 @@ LEVELS.forEach((L,li)=>L.units.forEach((u,ui)=>{
   u.words=(u.w||[]).map((w,j)=>({id:u.id+":"+j,gr:w[0],tr:w[1],fr:w[2],unit:u.id,li}));
   u.letters=u.alpha?ALPHA.slice(u.alpha[0],u.alpha[1]).map((a,k)=>({id:"L"+(u.alpha[0]+k),gr:a[0],tr:a[1],fr:a[2],say:a[3],unit:u.id,li,letter:true})):[];
   u.items=[...u.letters,...u.words];
+  u.qa=(QA[u.id]||[]).map((p,k)=>({id:"qa"+u.id+":"+k,q:p[0],a:p[1],qf:p[2],af:p[3],x:p[4]||"",unit:u.id,li}));
   UNITS.push(u);
 }));
 const UBY=Object.fromEntries(UNITS.map(u=>[u.id,u]));
@@ -637,6 +787,52 @@ function typeAccent(){
 }
 const escHTML=t=>(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 
+/* ---------- Relier ---------- */
+// sens comparés sans l’article ni les précisions entre parenthèses, pour ne jamais mettre « café » et « le café » dans la même grille
+const normFr=t=>t.toLowerCase().replace(/\(.*?\)/g,"").replace(/^(le |la |les |l’|l'|un |une )/,"").replace(/[!?.,…]/g,"").trim();
+function pickWords(list,n=6){
+  const out=[],sf=new Set(),sg=new Set();
+  for(const w of list){
+    if(out.length>=n)break;if(w.letter)continue;
+    const f=normFr(w.fr),g=gnorm(w.gr);if(sf.has(f)||sg.has(g))continue;
+    sf.add(f);sg.add(g);out.push(w);
+  }
+  return out;
+}
+const qaClash=(p,o)=>p.unit!==o.unit&&p.x&&o.x&&p.x.split(" ").some(t=>o.x.split(" ").includes(t));
+function pickQA(list,n=6,start=[]){
+  const out=start.slice(0,n);
+  for(const p of list){if(out.length>=n)break;if(out.some(o=>o===p||o.q===p.q||o.a===p.a||qaClash(p,o)))continue;out.push(p)}
+  return out;
+}
+function matchQ(kind,pairs,step,extra={}){
+  const idx=pairs.map((_,i)=>i),left=shuffle(idx);let right=shuffle(idx);
+  for(let t=0;t<20&&right.filter((p,i)=>p===left[i]).length>1;t++)right=shuffle(idx); // pas les réponses en face de leurs questions
+  return Object.assign({k:"match",kind,step,pairs,left,right,sel:null,matched:{},miss:{},bad:null,errors:0,complete:false,remake:null},extra);
+}
+const wordMatch=(ws,step,extra)=>matchQ("words",ws.map(w=>({L:w.gr,R:w.fr,gL:true,gR:false,item:w,unit:w.unit})),step,extra);
+const qaMatch=(qs,step,extra)=>matchQ("qa",qs.map(p=>({L:p.q,R:p.a,gL:true,gR:true,qf:p.qf,af:p.af,unit:p.unit})),step,extra);
+function matchTap(side,p){
+  const s=cur();if(s.k!=="match"||s.complete||s.matched[p]!=null)return;
+  const P=s.pairs[p];s.bad=null;
+  if(side==="L"?P.gL:P.gR)speak(side==="L"?P.L:P.R);
+  if(!s.sel||s.sel.side===side){s.sel=s.sel&&s.sel.side===side&&s.sel.p===p?null:{side,p};render();return}
+  const first=s.sel;s.sel=null;
+  if(first.p===p){
+    s.matched[p]=Object.keys(s.matched).length+1;
+    if(Object.keys(s.matched).length===s.pairs.length){
+      s.complete=true;
+      // chaque paire compte comme une question : réussie si elle a été reliée sans erreur
+      s.pairs.forEach((P,i)=>record({k:"match",unit:P.unit,item:P.item,srs:s.srs,practice:s.practice},!s.miss[i]));
+    }
+    render();return;
+  }
+  s.errors++;s.miss[first.p]=true;
+  s.bad={L:side==="L"?p:first.p,R:side==="R"?p:first.p};
+  render();
+  setTimeout(()=>{if(V==="session"&&cur()===s&&s.bad){s.bad=null;render()}},700);
+}
+
 function oq(s,step){const words=s[0].split(" ");return{k:"order",step,s,words,tiles:shuffle(words.map((_,i)=>i)),picked:[],checked:null,remake:()=>oq(s,step)}}
 const sec=(step,title,text)=>({k:"sec",step,title,text});
 
@@ -664,6 +860,7 @@ function buildUnit(u){
     u.words.forEach((w,i)=>sc.push({k:"teach",step:"Lecture",w,i,n:u.words.length}));
     const r=[];u.words.forEach(w=>{r.push(wq(w,"read","Lecture"));r.push(wq(w,"gr2fr","Lecture"))});
     sc.push(...spread(r));
+    const mw=pickWords(shuffle(u.words));if(mw.length>=4)sc.push(wordMatch(mw,"Lecture"));
     sc.push(sec("Bilan","Bilan de l’unité","8 questions sans seconde chance. Votre score décide de la suite."));
     sc.push(...shuffle([...shuffle(u.letters).slice(0,5).map(l=>wq(l,pick(["sound","letter"]),"Bilan",B)),...shuffle(u.words).slice(0,3).map(w=>wq(w,"read","Bilan",B))]));
     return sc;
@@ -676,6 +873,7 @@ function buildUnit(u){
     q.push(wq(w,p&&i%2?"gr2img":(elVoice&&i%2)?"listen":"fr2gr","Vocabulaire"));
   });
   sc.push(...spread(q));
+  const mw=pickWords(shuffle(u.words));if(mw.length>=4)sc.push(wordMatch(mw,"Vocabulaire"));
   // pour finir le vocabulaire : écrire 3 mots courts, avec indice de prononciation
   sc.push(...shuffle(u.words.filter(w=>w.gr.length<=14)).slice(0,3).map(w=>writeQ(w,"Vocabulaire")));
   sc.push({k:"gram",step:"Grammaire",g:u.g});
@@ -685,6 +883,10 @@ function buildUnit(u){
   sc.push({k:"dlg",step:"Dialogue",lines:u.d,show:false});
   const dl=u.d.map(l=>[l[1],l[2],u.id]);
   shuffle(dl).slice(0,3).forEach(l=>sc.push(sq(l,dl,"Dialogue")));
+  // questions et réponses de l’unité, complétées si besoin par celles des unités précédentes du niveau
+  const before=UNITS.slice(0,UNITS.indexOf(u)).filter(x=>x.li===u.li).flatMap(x=>x.qa);
+  const qs=pickQA(shuffle(before),6,pickQA(shuffle(u.qa)));
+  if(qs.length>=4)sc.push(qaMatch(qs,"Dialogue"));
   sc.push(sec("Bilan","Bilan de l’unité","8 questions sans seconde chance. Votre score décide de la suite."));
   const ls=levelSentences(u.li);
   sc.push(...shuffle([
@@ -739,12 +941,17 @@ function startReview(){if(dueItems().length)newSession("review",buildReview())}
 
 /* ---------- Entraînement libre ---------- */
 const PRACTICE_DEFAULT={mode:"mix",scope:"all",len:20};
+const GRIDS={10:2,20:4,30:6}; // en mode « Relier » : nombre de grilles selon la longueur choisie
+const isMatchMode=m=>m==="match"||m==="qa";
+// une grille vaut 3 questions dans « Tout mélanger », une unité dans les modes « Relier »
+const practiceSize=(sc,mode)=>sc.reduce((a,s)=>a+(s.k==="match"&&!isMatchMode(mode)?3:1),0);
 function practicePool(scope){
   const us=UNITS.filter(u=>S.units[u.id]?.done&&(scope==="all"||(scope[0]==="L"?String(u.li)===scope.slice(1):u.id===scope)));
   return{us,
     items:us.flatMap(u=>u.items).filter(i=>S.cards[i.id]),
     ex:us.flatMap(u=>u.ex.map(e=>({e,uid:u.id}))),
-    sent:us.flatMap(u=>[...(u.s||[]).map(s=>[s[0],s[1],u.id]),...(u.d||[]).map(l=>[l[1],l[2],u.id])])};
+    sent:us.flatMap(u=>[...(u.s||[]).map(s=>[s[0],s[1],u.id]),...(u.d||[]).map(l=>[l[1],l[2],u.id])]),
+    qa:us.flatMap(u=>u.qa)};
 }
 const weakItems=items=>items.filter(i=>(S.cards[i.id]?.box||1)<=2);
 function byWeakness(items){ // les mots les moins sûrs d’abord, avec un peu de hasard
@@ -774,12 +981,27 @@ function buildPractice(cfg){
   else if(cfg.mode==="listen")q=wordQs(P.items.filter(i=>!i.letter),n,listen,X,1);
   else if(cfg.mode==="write")q=wordQs(P.items.filter(i=>!i.letter),n,()=>["write"],X,1);
   else if(cfg.mode==="img")q=wordQs(P.items.filter(i=>!i.letter&&canPic(i)),n,()=>["img2gr","gr2img"],X,2);
+  else if(cfg.mode==="match"||cfg.mode==="qa"){
+    // des grilles de 6 ; on évite de reprendre les mêmes tant qu’il en reste d’autres
+    const words=cfg.mode==="match",all=words?P.items.filter(i=>!i.letter):P.qa,used=new Set();q=[];
+    for(let k=0;k<GRIDS[cfg.len];k++){
+      const order=l=>words?byWeakness(l):shuffle(l),rest=order(all.filter(x=>!used.has(x.id)));
+      let g=words?pickWords(rest):pickQA(rest);
+      if(g.length<6)g=words?pickWords([...g,...order(all)]):pickQA(order(all),6,g); // complète avec des paires déjà vues
+      if(g.length<4)break;
+      g.forEach(x=>used.add(x.id));
+      q.push(words?wordMatch(g,st,X):qaMatch(g,st,X));
+    }
+    return q;
+  }
   else if(cfg.mode==="gram"){
     const g=gram(Math.ceil(n/2));q=[...g,...sents(n-g.length)];
     if(q.length<n)q.push(...gram(n-q.length).filter(x=>!g.some(y=>y.prompt===x.prompt)));
   }else{
-    const g=gram(Math.round(n/4)),s=P.sent.length>=4?sents(Math.round(n/4)):[];
-    q=[...g,...s,...wordQs(P.items,n-g.length-s.length,anyType,X)];
+    const g=gram(Math.round(n/4)),s=P.sent.length>=4?sents(Math.round(n/4)):[],m=[];
+    const mw=pickWords(byWeakness(P.items));if(mw.length>=5)m.push(wordMatch(mw,st,X));
+    if(n>=20){const mq=pickQA(shuffle(P.qa));if(mq.length>=4)m.push(qaMatch(mq,st,X))}
+    q=[...g,...s,...m,...wordQs(P.items,n-g.length-s.length-3*m.length,anyType,X)];
   }
   return spread(q).slice(0,n);
 }
@@ -1037,6 +1259,23 @@ function renderSession(){
       ${done?fb:`<div class="wtools">${s.hint?`<span class="hint">Prononciation : <i>${w.tr}</i></span>`:`<button class="link" data-a="whint">Indice</button>`}<button class="link" data-a="widk">Je ne sais pas</button><button class="link" data-a="wnative">${s.native?"Clavier de l’app":"Clavier du téléphone"}</button></div>
         ${s.native?"":keyboardHTML(s)}
         <div class="foot"><button class="btn wide" data-a="wcheck">Vérifier</button></div>`}`;
+  }else if(s.k==="match"){
+    const qa=s.kind==="qa";
+    const cell=(side,p)=>{
+      const P=s.pairs[p],gk=side==="L"?P.gL:P.gR,on=s.sel&&s.sel.side===side&&s.sel.p===p,m=s.matched[p]!=null;
+      const c="mi"+(gk?" gr":"")+(m?" ok":s.bad&&s.bad[side]===p?" bad":on?" sel":"");
+      return`<button class="${c}"${gk?' lang="el"':""} data-a="mt" data-v="${side}${p}" aria-pressed="${on}" ${m?"disabled":""}>${side==="L"?P.L:P.R}</button>`;
+    };
+    let fb="";
+    if(s.complete){
+      const e=s.errors,list=s.pairs.map((P,i)=>[s.matched[i],P]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+      fb=`<div class="fb ok" role="status"><div><strong>${e?`Tout est relié, avec ${e} erreur${e>1?"s":""}`:"Tout est relié, sans erreur !"}</strong>
+        ${qa?`<ul class="qal">${list.map(P=>`<li><button class="qs" data-a="say" data-v="${P.L} ${P.R}" aria-label="Écouter"><span class="gr" lang="el">${P.L}</span><span class="gr ans" lang="el">${P.R}</span></button><span class="qf">${P.qf}<br>${P.af}</span></li>`).join("")}</ul>`:""}</div>
+        <button class="btn wide" data-a="cont">Continuer</button></div>`;
+    }
+    body=`<p class="ask">${qa?"Reliez chaque question à sa réponse":"Reliez chaque mot grec à sa traduction"}</p>
+      <p class="hint">Touchez un élément, puis celui qui lui correspond dans l’autre colonne.</p>
+      <div class="mgrid${qa?" qa":""}">${s.left.map((p,i)=>cell("L",p)+cell("R",s.right[i])).join("")}</div>${fb}`;
   }else if(s.k==="dlg"){
     const lines=s.lines.map(l=>`<div class="ln"><p class="sp">${l[0]}</p><button class="lg gr" lang="el" data-a="say" data-v="${l[1]}">${l[1]}</button>${s.show?`<p class="lf">${l[2]}</p>`:""}</div>`).join("");
     body=`<p class="ask">Lisez le dialogue. Touchez une réplique pour l’écouter, puis essayez de comprendre sans la traduction.</p>
@@ -1046,7 +1285,7 @@ function renderSession(){
   }
   app.innerHTML=head+body;
   const c=app.querySelector('[data-a="cont"]');
-  if(c&&(s.k==="mcq"||s.k==="order"||s.k==="write")){c.focus({preventScroll:true});c.scrollIntoView({block:"nearest",behavior:"smooth"})}
+  if(c&&(s.k==="mcq"||s.k==="order"||s.k==="write"||s.k==="match")){c.focus({preventScroll:true});c.scrollIntoView({block:"nearest",behavior:"smooth"})}
   if(s.k==="write"&&s.checked==null&&s.native){const el=document.getElementById("wr");if(el){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}}
 }
 
@@ -1073,6 +1312,8 @@ function renderPractice(){
     ["words","Vocabulaire","Traduire dans les deux sens"],
     ["write","Écrire en grec","Taper les mots avec le clavier grec"],
     ["img","Images","Associer les mots et les images"],
+    ["match","Relier les mots","6 mots grecs à relier à leur traduction"],
+    ["qa","Relier questions et réponses","6 questions à relier à leur réponse"],
     ["gram","Grammaire et phrases","Compléter et construire des phrases"],
     ...(canSpeak&&elVoice?[["listen","Écoute","Reconnaître les mots à l’oral"]]:[])
   ];
@@ -1080,8 +1321,8 @@ function renderPractice(){
   const levels=[...new Set(done.map(u=>u.li))];
   const scopes=`<option value="all">Tout ce que j’ai appris</option>`+levels.map(li=>
     `<optgroup label="Niveau ${li} : ${LEVELS[li].name}"><option value="L${li}">Tout le niveau ${li}</option>${done.filter(u=>u.li===li).map(u=>`<option value="${u.id}">${u.id} : ${u.t}</option>`).join("")}</optgroup>`).join("");
-  const n=buildPractice(pp).length;
-  const lens=[[10,"Courte","10 questions"],[20,"Normale","20 questions"],[30,"Longue","30 questions"]];
+  const mm=isMatchMode(pp.mode),n=practiceSize(buildPractice(pp),pp.mode),want=mm?GRIDS[pp.len]:pp.len,unit=mm?"grille":"question";
+  const lens=[[10,"Courte"],[20,"Normale"],[30,"Longue"]].map(([v,t])=>[v,t,mm?`${GRIDS[v]} grilles`:`${v} questions`]);
   app.innerHTML=`
   <div class="bar"><button class="x" data-a="home" aria-label="Retour à l’accueil">✕</button></div>
   <h1 class="page-title">S’entraîner</h1>
@@ -1092,7 +1333,7 @@ function renderPractice(){
   <select id="pscope" class="sel-in">${scopes.replace(`value="${pp.scope}"`,`value="${pp.scope}" selected`)}</select>
   <h2 class="ph">Combien ?</h2>
   <div class="chips">${lens.map(([v,t,d])=>`<button class="chip${pp.len===v?" sel":""}" data-a="plen" data-v="${v}" aria-pressed="${pp.len===v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>
-  ${n&&n<pp.len?`<p class="muted">Ce choix contient ${n} question${n>1?"s":""} pour l’instant.</p>`:""}
+  ${n&&n<want?`<p class="muted">Ce choix contient ${n} ${unit}${n>1?"s":""} pour l’instant.</p>`:""}
   ${n?"":`<p class="msg ko">Rien à travailler avec ce choix. Essayez un autre thème ou « Tout mélanger ».</p>`}
   <div class="foot"><button class="btn wide" data-a="pstart" ${n?"":"disabled"}>Commencer</button></div>`;
 }
@@ -1347,6 +1588,7 @@ const ACTIONS={
   say:v=>speak(v),
   sayall:()=>speakAll(cur().lines.map(l=>l[1])),
   toggle:()=>{const s=cur();s.show=!s.show;render()},
+  mt:v=>matchTap(v[0],+v.slice(1)),
   key:v=>typeKey(v),
   kback:()=>{const s=cur();if(s.k==="write"&&s.checked==null){s.val=s.val.slice(0,-1);s.pend=false;syncWr()}},
   kacc:typeAccent,
@@ -1382,6 +1624,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&!onBtn){
     if(s.k==="order"&&s.checked==null)checkOrder();
     else if(s.k==="write"&&s.checked==null)checkWrite();
+    else if(s.k==="match"&&!s.complete){}
     else if(s.k!=="mcq"||s.answered!=null)advance();
     e.preventDefault();
   }
