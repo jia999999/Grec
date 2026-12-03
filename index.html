@@ -769,10 +769,37 @@ function gq(e,step,extra={}){
   const say=fill?p.replace("___",a):(GRK.test(a)?a:null);
   return mk({k:"mcq",step,ask:fill?"Complétez la phrase":"Choisissez la bonne réponse",prompt,opts:choice(fmt(a),x.map(fmt)),answered:null,say,fb,remake:()=>gq(e,step,{unit:extra.unit})},extra);
 }
+/* ---------- Pas d’indice dans la ponctuation ni les majuscules ----------
+   Dans les choix, le point final, le « ? » ou le « ! » trahissaient la bonne réponse ;
+   dans les phrases à remettre en ordre, la majuscule et le point désignaient le premier et le dernier mot. */
+const stripEnd=t=>t.replace(/[\s\u00A0\u202F]*[.!?;\u037E…]+$/,"");
+const sType=t=>/[?;\u037E][\s»"]*$/.test(t)?"q":/![\s»"]*$/.test(t)?"x":"s"; // question, exclamation ou affirmation
+const PROPER_EXTRA=["Ντιμπουά"]; // noms propres qui n’apparaissent qu’en début de phrase
+let PROPER=null;
+function properNouns(){ // mots qui gardent leur majuscule : ceux qu’on trouve avec une majuscule en milieu de phrase
+  if(PROPER)return PROPER;PROPER=new Set(PROPER_EXTRA);
+  const up=t=>/^\p{Lu}/u.test(t);
+  UNITS.flatMap(u=>[...(u.s||[]).map(x=>x[0]),...(u.d||[]).map(l=>l[1]),...u.qa.flatMap(q=>[q.q,q.a])]).forEach(t=>{
+    const w=t.split(/\s+/);w.forEach((x,i)=>{const c=x.replace(/[.,!?;\u037E…«»"]/g,"");if(i>0&&!/[.!?;\u037E]$/.test(w[i-1])&&up(c))PROPER.add(c)});
+  });
+  return PROPER;
+}
+function tileWords(sentence){
+  const ws=sentence.split(" "),P=properNouns();
+  return ws.map((w,i)=>{
+    let c=w.replace(/[.,!?;\u037E…«»"]/g,"")||w;
+    if((i===0||/[.!?;\u037E]$/.test(ws[i-1]))&&!P.has(c))c=c.toLowerCase();
+    return c;
+  });
+}
 function sq(s,pool,step,extra={}){
-  const seen=new Set([s[1]]),others=[];
-  for(const x of shuffle(pool)){if(others.length===3)break;if(x[0]===s[0]||seen.has(x[1]))continue;seen.add(x[1]);others.push(x)}
-  return mk({k:"mcq",step,ask:"Que veut dire cette phrase ?",prompt:`<div class="sent gr" lang="el">${s[0]}</div>${sayBtn(s[0])}`,opts:choice(s[1],others.map(o=>o[1])),answered:null,say:s[0],unit:s[2],fb:`${G(s[0])} <span class="tr">${s[1]}</span>`,remake:()=>sq(s,pool,step)},extra);
+  // des propositions du même genre de phrase que la bonne réponse (question avec questions…), sans ponctuation finale
+  const t=sType(s[0]),seen=new Set([stripEnd(s[1])]),others=[],sh=shuffle(pool);
+  for(const same of[true,false])for(const x of sh){
+    if(others.length===3)break;const f=stripEnd(x[1]);
+    if(x[0]===s[0]||seen.has(f)||(same&&sType(x[0])!==t))continue;seen.add(f);others.push(x);
+  }
+  return mk({k:"mcq",step,ask:"Que veut dire cette phrase ?",prompt:`<div class="sent gr" lang="el">${s[0]}</div>${sayBtn(s[0])}`,opts:choice(stripEnd(s[1]),others.map(o=>stripEnd(o[1]))),answered:null,say:s[0],unit:s[2],fb:`${G(s[0])} <span class="tr">${s[1]}</span>`,remake:()=>sq(s,pool,step)},extra);
 }
 /* ---------- Écrire en grec ---------- */
 function writeQ(w,step,extra={}){
@@ -846,7 +873,7 @@ function matchQ(kind,pairs,step,extra={}){
   return Object.assign({k:"match",kind,step,pairs,left,right,sel:null,matched:{},miss:{},bad:null,errors:0,complete:false,remake:null},extra);
 }
 const wordMatch=(ws,step,extra)=>matchQ("words",ws.map(w=>({L:w.gr,R:w.fr,gL:true,gR:false,item:w,unit:w.unit})),step,extra);
-const qaMatch=(qs,step,extra)=>matchQ("qa",qs.map(p=>({L:p.q,R:p.a,gL:true,gR:true,qf:p.qf,af:p.af,unit:p.unit})),step,extra);
+const qaMatch=(qs,step,extra)=>matchQ("qa",qs.map(p=>({L:p.q,R:p.a,Rs:stripEnd(p.a),gL:true,gR:true,qf:p.qf,af:p.af,unit:p.unit})),step,extra);
 function matchTap(side,p){
   const s=cur();if(s.k!=="match"||s.complete||s.matched[p]!=null)return;
   const P=s.pairs[p];s.bad=null;
@@ -868,7 +895,7 @@ function matchTap(side,p){
   setTimeout(()=>{if(V==="session"&&cur()===s&&s.bad){s.bad=null;render()}},700);
 }
 
-function oq(s,step){const words=s[0].split(" ");return{k:"order",step,s,words,tiles:shuffle(words.map((_,i)=>i)),picked:[],checked:null,remake:()=>oq(s,step)}}
+function oq(s,step){const words=s[0].split(" ");return{k:"order",step,s,words,disp:tileWords(s[0]),tiles:shuffle(words.map((_,i)=>i)),picked:[],checked:null,remake:()=>oq(s,step)}}
 const sec=(step,title,text)=>({k:"sec",step,title,text});
 
 function warmupFor(uid){
@@ -1073,7 +1100,7 @@ function answer(i){
 }
 function checkOrder(){
   const s=cur();if(s.checked!=null||s.picked.length!==s.words.length)return;
-  s.checked=s.picked.map(i=>s.words[i]).join(" ")===s.words.join(" ");
+  s.checked=s.picked.map(i=>s.disp[i]).join(" ")===s.disp.join(" ");
   record(s,s.checked);
   if(!s.checked)insertRetry(s.remake());
   speak(s.s[0]);render();
@@ -1271,8 +1298,8 @@ function renderSession(){
     body=`<p class="ask">${s.ask}</p>${s.prompt}<div class="opts${s.grid?" grid4":""}">${opts}</div>${fb}`;
     if(s.auto&&!done&&!s.spoken){s.spoken=true;setTimeout(()=>speak(s.auto),300)}
   }else if(s.k==="order"){
-    const built=s.picked.map((wi,pi)=>s.checked==null?`<button class="wt" data-a="unpick" data-v="${pi}">${s.words[wi]}</button>`:`<span class="wt">${s.words[wi]}</span>`).join("");
-    const bank=s.tiles.map(wi=>s.picked.includes(wi)?`<span class="wt ghost" aria-hidden="true">${s.words[wi]}</span>`:`<button class="wt" data-a="pick" data-v="${wi}" ${s.checked!=null?"disabled":""}>${s.words[wi]}</button>`).join("");
+    const built=s.picked.map((wi,pi)=>s.checked==null?`<button class="wt" data-a="unpick" data-v="${pi}">${s.disp[wi]}</button>`:`<span class="wt">${s.disp[wi]}</span>`).join("");
+    const bank=s.tiles.map(wi=>s.picked.includes(wi)?`<span class="wt ghost" aria-hidden="true">${s.disp[wi]}</span>`:`<button class="wt" data-a="pick" data-v="${wi}" ${s.checked!=null?"disabled":""}>${s.disp[wi]}</button>`).join("");
     let fb="";
     if(s.checked!=null)fb=`<div class="fb ${s.checked?"ok":"ko"}" role="status"><div><strong>${s.checked?"Exact":"Pas tout à fait"}</strong><div class="fb-word">${G(s.s[0])}</div></div>${sayBtn(s.s[0])}<button class="btn wide" data-a="cont">Continuer</button></div>`;
     body=`<p class="ask">Traduisez en remettant les mots dans l’ordre</p><div class="fr-big">${s.s[1]}</div>
@@ -1301,7 +1328,7 @@ function renderSession(){
     const cell=(side,p)=>{
       const P=s.pairs[p],gk=side==="L"?P.gL:P.gR,on=s.sel&&s.sel.side===side&&s.sel.p===p,m=s.matched[p]!=null;
       const c="mi"+(gk?" gr":"")+(m?" ok":s.bad&&s.bad[side]===p?" bad":on?" sel":"");
-      return`<button class="${c}"${gk?' lang="el"':""} data-a="mt" data-v="${side}${p}" aria-pressed="${on}" ${m?"disabled":""}>${side==="L"?P.L:P.R}</button>`;
+      return`<button class="${c}"${gk?' lang="el"':""} data-a="mt" data-v="${side}${p}" aria-pressed="${on}" ${m?"disabled":""}>${side==="L"?P.L:(P.Rs||P.R)}</button>`;
     };
     let fb="";
     if(s.complete){
