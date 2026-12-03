@@ -81,6 +81,7 @@ button:disabled{cursor:default}
 .tag.ok{color:var(--olive)}
 footer{margin-top:36px;color:var(--muted);font-size:15px;display:grid;gap:6px}
 footer .link{color:var(--muted);font-size:15px;justify-self:start}
+footer .credit{font-size:13px;margin-top:6px}
 
 /* Séance */
 .bar{display:flex;align-items:center;gap:14px;margin:4px 0 6px}
@@ -113,13 +114,27 @@ footer .link{color:var(--muted);font-size:15px;justify-self:start}
 .opt.wrong{border-color:var(--wrong);background:var(--wrong-soft)}
 
 /* Images */
-.pic,.po,.fbp{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400}
-.pic{font-size:104px;line-height:1.15;margin:4px 0 8px}
-.pic.sm{font-size:64px;margin:0 0 4px}
-.pic.n,.pic.sm.n{font-size:40px;line-height:1.3;letter-spacing:4px;white-space:nowrap}
-.po{font-size:56px;line-height:1.1}
-.po .cnt{display:block;font-size:22px;line-height:1.4;letter-spacing:1px;white-space:nowrap}
-.fbp{font-size:24px;vertical-align:-3px}
+.pic img,.po img,.fbp img{display:block;object-fit:contain;-webkit-user-select:none;user-select:none}
+.pic{display:flex;margin:4px 0 8px}
+.pic img{width:136px;height:136px}
+.pic.sm img{width:88px;height:88px}
+.fam{display:flex}
+.fam img+img{margin-left:-14px}
+.pic .fam img{width:96px;height:96px}
+.pic.sm .fam img{width:64px;height:64px}
+.cnt{display:flex;flex-direction:column;gap:4px}
+.row5{display:flex;gap:4px}
+.pic.n img{width:48px;height:48px}
+.pic.sm.n img{width:36px;height:36px}
+.po{display:block}
+.po img{width:80px;height:80px}
+.po .fam img{width:50px;height:50px}
+.po .cnt img{width:26px;height:26px}
+.po .cnt,.po .row5{gap:2px}
+.fbp{display:inline-block;vertical-align:-8px}
+.fbp img{width:30px;height:30px}
+.fbp .fam img{width:22px;height:22px}
+.fbp .fam img+img{margin-left:-6px}
 .opts.grid4{grid-template-columns:1fr 1fr}
 .opts.grid4 .opt{position:relative;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:124px;padding:38px 10px 16px}
 .opts.grid4 .opt .k{position:absolute;top:8px;left:8px}
@@ -671,30 +686,50 @@ const pct=x=>Math.round(x*100)+" %";
 /* =====================================================================
    FABRIQUE D’ÉCRANS
    ===================================================================== */
-/* ---------- Images : un emoji par mot concret, sans ambiguïté dans un même niveau ---------- */
+/* ---------- Images : une illustration par mot concret, sans ambiguïté dans un même niveau ----------
+   Fichiers dans img/ : illustrations Fluent Emoji 3D de Microsoft (licence MIT, voir img/LICENSE.txt) */
 const PIC={
-  "ταξί":"🚕","καφές":"☕","μετρό":"🚇","κιθάρα":"🎸","θέατρο":"🎭","δελφίνι":"🐬","ζέβρα":"🦓","γάλα":"🥛",
-  "μουσική":"🎵","σοκολάτα":"🍫","πίτσα":"🍕","τηλέφωνο":"📞","φωτογραφία":"📷","μπανάνα":"🍌","ντομάτα":"🍅",
-  "καλημέρα":"🌅","καληνύχτα":"🌙","ευχαριστώ":"🙏","ναι":"👍","όχι":"👎",
-  "η Γαλλία":"🇫🇷","η Ελλάδα":"🇬🇷",
-  "η μητέρα":"👩‍🍼","ο πατέρας":"👨‍🍼","το παιδί":"🧒","η οικογένεια":"👨‍👩‍👧‍👦","ο άντρας":"👨","η γυναίκα":"👩",
-  "ο καφές":"☕","το νερό":"💧","το τσάι":"🍵","η μπίρα":"🍺","το κρασί":"🍷","το ψωμί":"🍞","το γλυκό":"🍰","ο λογαριασμός":"🧾",
-  "η πόλη":"🏙️","ο δρόμος":"🛣️","το σπίτι":"🏠","η θάλασσα":"🌊","η παραλία":"🏖️","το ξενοδοχείο":"🏨","το μουσείο":"🏛️","το εστιατόριο":"🍽️",
-  "μιλάω":"🗣️","ξυπνάω":"⏰","δουλεύω":"💼","διαβάζω":"📖","τρώω":"😋","το βράδυ":"🌃","η ώρα":"🕒",
-  "το ψάρι":"🐟","το κρέας":"🥩","το τυρί":"🧀","τα φρούτα":"🍇","το μήλο":"🍎","η ντομάτα":"🍅","το αυγό":"🥚","το λάδι":"🫒","το κιλό":"⚖️","αγοράζω":"🛒",
-  "ζεστός":"🔥","κρύος":"🥶","ακριβός":"💰","καινούργιος":"🆕",
-  "το αεροπλάνο":"✈️","το πλοίο":"🚢","το λεωφορείο":"🚌","το αυτοκίνητο":"🚗","το εισιτήριο":"🎫","το λιμάνι":"⚓","το νησί":"🏝️","το αεροδρόμιο":"🛫",
-  "η κάρτα":"💳","το δωμάτιο":"🛏️","το κλειδί":"🔑","ο γιατρός":"🧑‍⚕️","ανοιχτός":"🔓","κλειστός":"🔒","η βοήθεια":"🆘",
-  "οι διακοπές":"🧳",
-  "η μουσική":"🎶","το βιβλίο":"📚","η ταινία":"🎬","ο χορός":"💃","το φαγητό":"🍲",
-  "το πόδι":"🦵","το χέρι":"✋","πονάει":"🤕","ο πυρετός":"🌡️","το φάρμακο":"💊","κουρασμένος":"😴","άρρωστος":"🤒",
-  "ο ήλιος":"☀️","η βροχή":"🌧️","ο αέρας":"💨","το χιόνι":"❄️","ο χειμώνας":"⛄","η άνοιξη":"🌷","το φθινόπωρο":"🍂","κάνει ζέστη":"🥵"
+  "ταξί":"taxi","καφές":"hot-beverage","μετρό":"metro","κιθάρα":"guitar","θέατρο":"performing-arts","δελφίνι":"dolphin",
+  "ζέβρα":"zebra","γάλα":"glass-of-milk","μουσική":"musical-note","σοκολάτα":"chocolate-bar","πίτσα":"pizza","τηλέφωνο":"telephone-receiver",
+  "φωτογραφία":"camera","μπανάνα":"banana","ντομάτα":"tomato","καλημέρα":"sunrise","καληνύχτα":"crescent-moon","ευχαριστώ":"folded-hands",
+  "ναι":"thumbs-up","όχι":"thumbs-down","η μητέρα":"woman-feeding-baby","ο πατέρας":"man-feeding-baby","το παιδί":"child","ο άντρας":"man",
+  "η γυναίκα":"woman","ο καφές":"hot-beverage","το νερό":"droplet","το τσάι":"teacup-without-handle","η μπίρα":"beer-mug","το κρασί":"wine-glass",
+  "το ψωμί":"bread","το γλυκό":"shortcake","ο λογαριασμός":"receipt","η πόλη":"cityscape","ο δρόμος":"motorway","το σπίτι":"house",
+  "η θάλασσα":"water-wave","η παραλία":"beach-with-umbrella","το ξενοδοχείο":"hotel","το μουσείο":"classical-building","το εστιατόριο":"fork-and-knife-with-plate","μιλάω":"speaking-head",
+  "ξυπνάω":"alarm-clock","δουλεύω":"briefcase","διαβάζω":"open-book","τρώω":"face-savoring-food","το βράδυ":"night-with-stars","η ώρα":"three-oclock",
+  "το ψάρι":"fish","το κρέας":"cut-of-meat","το τυρί":"cheese-wedge","τα φρούτα":"grapes","το μήλο":"red-apple","η ντομάτα":"tomato",
+  "το αυγό":"egg","το λάδι":"olive","το κιλό":"balance-scale","αγοράζω":"shopping-cart","ζεστός":"fire","κρύος":"cold-face",
+  "ακριβός":"money-bag","καινούργιος":"new-button","το αεροπλάνο":"airplane","το πλοίο":"ship","το λεωφορείο":"bus","το αυτοκίνητο":"automobile",
+  "το εισιτήριο":"ticket","το λιμάνι":"anchor","το νησί":"desert-island","το αεροδρόμιο":"airplane-departure","η κάρτα":"credit-card","το δωμάτιο":"bed",
+  "το κλειδί":"key","ο γιατρός":"health-worker","ανοιχτός":"unlocked","κλειστός":"locked","η βοήθεια":"sos-button","οι διακοπές":"luggage",
+  "η μουσική":"musical-notes","το βιβλίο":"books","η ταινία":"clapper-board","ο χορός":"woman-dancing","το φαγητό":"pot-of-food","το πόδι":"leg",
+  "το χέρι":"raised-hand","πονάει":"face-with-head-bandage","ο πυρετός":"thermometer","το φάρμακο":"pill","κουρασμένος":"sleeping-face","άρρωστος":"face-with-thermometer",
+  "ο ήλιος":"sun","η βροχή":"cloud-with-rain","ο αέρας":"dashing-away","το χιόνι":"snowflake","ο χειμώνας":"snowman-without-snow","η άνοιξη":"tulip",
+  "το φθινόπωρο":"fallen-leaf","κάνει ζέστη":"hot-face","η Γαλλία":"flag-france","η Ελλάδα":"flag-greece","η οικογένεια":"family"
 };
 const NUM={"ένα":1,"δύο":2,"τρία":3,"τέσσερα":4,"πέντε":5,"έξι":6,"επτά":7,"οχτώ":8,"εννιά":9,"δέκα":10};
-const COUNTERS=["🍎","⭐","🐟","🌸","🫒","🎈"];
+const COUNTERS=["red-apple","star","fish","cherry-blossom","olive","balloon"];
+const FAMILY=["man","woman","child"];
 Object.values(ITEMS).forEach(w=>{if(w.letter)return;w.num=NUM[w.gr]||0;w.pk=PIC[w.gr]||(w.num?"n"+w.num:null)});
+const imgSrc=k=>`img/${k}.webp`;
+const imgTag=(k,alt="")=>k==="family"?`<span class="fam">${FAMILY.map(x=>imgTag(x)).join("")}</span>`
+  :`<img src="${imgSrc(k)}" alt="${alt}" width="256" height="256" decoding="async" draggable="false">`;
 // les nombres s’affichent en rangées de 5, comme sur un dé, pour compter d’un coup d’œil
-const picHTML=(w,c)=>w.num?`<span class="cnt">${Array(w.num).fill(c||"🍎").join("").replace(/((?:\p{Extended_Pictographic}️?){5})(?=.)/gu,"$1<br>")}</span>`:(PIC[w.gr]||"");
+function picHTML(w,c,alt=""){
+  if(w.num){const k=c||"red-apple",rows=[];for(let i=0;i<w.num;i+=5)rows.push(`<span class="row5">${imgTag(k).repeat(Math.min(5,w.num-i))}</span>`);return`<span class="cnt" role="img" aria-label="${w.num}">${rows.join("")}</span>`}
+  return PIC[w.gr]?imgTag(PIC[w.gr],alt):"";
+}
+const picSmall=w=>PIC[w.gr]?`<span class="fbp" aria-hidden="true">${imgTag(PIC[w.gr])}</span> `:"";
+// charge à l’avance les images d’une séance, pour qu’elles s’affichent sans attendre
+const PRELOADED=new Set();
+function preloadImgs(sc){
+  if(typeof Image==="undefined")return;
+  let txt="";try{txt=JSON.stringify(sc)}catch(e){}
+  const ks=new Set(["red-apple"]);
+  (txt.match(/img\/[\w-]+\.webp/g)||[]).forEach(x=>ks.add(x.slice(4,-5)));
+  sc.forEach(x=>[x.w,x.item].forEach(w=>{const k=w&&PIC[w.gr];if(k)(k==="family"?FAMILY:[k]).forEach(y=>ks.add(y))}));
+  ks.forEach(k=>{if(PRELOADED.has(k))return;PRELOADED.add(k);const i=new Image();i.decoding="async";i.src=imgSrc(k)});
+}
 const picPool=li=>levelWords(li).filter(x=>x.pk);
 function canPic(w){return !!w.pk&&(w.num?levelWords(w.li).filter(x=>x.num).length>=4:picPool(w.li).filter(x=>!x.num).length>=4)}
 
@@ -717,14 +752,14 @@ function wq(w,type,step,extra={}){
   for(const x of shuffle(pool)){if(others.length===3)break;if(seen.has(x[key])||seen.has(x.fr)||(img&&seen.has(x.pk)))continue;seen.add(x[key]);seen.add(x.fr);if(x.pk)seen.add(x.pk);others.push(x)}
   let ask,prompt,opts,auto=null,grid=false;const say=w.say||w.gr,ctr=pick(COUNTERS);
   if(type==="img2gr"){ask=w.num?"Combien y en a-t-il ?":"Qu’est-ce que c’est ?";prompt=`<div class="pic${w.num?" n":""}" role="img" aria-label="Image à reconnaître">${picHTML(w,ctr)}</div>`;opts=choice(G(w.gr),others.map(o=>G(o.gr)))}
-  else if(type==="gr2img"){ask="Quelle image correspond à ce mot ?";prompt=`<div class="big gr" lang="el">${w.gr}</div>${sayBtn(say)}`;opts=choice(`<span class="po">${picHTML(w,ctr)}</span>`,others.map(o=>`<span class="po">${picHTML(o,ctr)}</span>`));grid=true;auto=say}
+  else if(type==="gr2img"){ask="Quelle image correspond à ce mot ?";prompt=`<div class="big gr" lang="el">${w.gr}</div>${sayBtn(say)}`;opts=choice(`<span class="po">${picHTML(w,ctr,w.fr)}</span>`,others.map(o=>`<span class="po">${picHTML(o,ctr,o.fr)}</span>`));grid=true;auto=say}
   else if(type==="gr2fr"){ask="Que signifie ce mot ?";prompt=`<div class="big gr" lang="el">${w.gr}</div>${sayBtn(say)}`;opts=choice(w.fr,others.map(o=>o.fr))}
   else if(type==="fr2gr"){ask="Comment dit-on en grec ?";prompt=`<div class="fr-big">${w.fr}</div>`;opts=choice(G(w.gr),others.map(o=>G(o.gr)))}
   else if(type==="listen"){ask="Écoutez et choisissez ce que vous entendez";prompt=playBtn(say);opts=choice(G(w.gr),others.map(o=>G(o.gr)));auto=say}
   else if(type==="read"){ask="Comment se lit ce mot ?";prompt=`<div class="big gr" lang="el">${w.gr}</div>`;opts=choice(w.tr,others.map(o=>o.tr))}
   else if(type==="sound"){ask="Quel son fait cette lettre ?";prompt=`<div class="big gr" lang="el">${w.gr}</div>${sayBtn(say)}`;opts=choice(w.fr,others.map(o=>o.fr))}
   else{ask="Quelle lettre fait ce son ?";prompt=`<div class="fr-big">${w.fr}</div>`;opts=choice(G(w.gr),others.map(o=>G(o.gr)))}
-  const fb=w.letter?`${G(w.gr)} <span class="tr">${w.tr}</span> se prononce « ${w.fr} »`:`${PIC[w.gr]?`<span class="fbp" aria-hidden="true">${PIC[w.gr]}</span> `:""}${G(w.gr)} <span class="tr">${w.tr}</span> : ${w.fr}`;
+  const fb=w.letter?`${G(w.gr)} <span class="tr">${w.tr}</span> se prononce « ${w.fr} »`:`${picSmall(w)}${G(w.gr)} <span class="tr">${w.tr}</span> : ${w.fr}`;
   return mk({k:"mcq",step,ask,prompt,opts,grid,answered:null,say,auto,item:w,unit:w.unit,fb,remake:()=>wq(w,type==="listen"?"gr2fr":type,step)},extra);
 }
 function gq(e,step,extra={}){
@@ -933,6 +968,7 @@ let V="home",SES=null,RES=null;
 function newSession(mode,sc,extra={}){
   SES=Object.assign({mode,sc,pos:0,start:Date.now(),stats:{c:0,t:0},bilan:{c:0,t:0},err:{}},extra);
   SES.steps=[...new Set(sc.map(s=>s.step))];
+  preloadImgs(sc);
   go("session");
 }
 function startUnit(uid){newSession("unit",buildUnit(UBY[uid]),{unit:UBY[uid]})}
@@ -1200,6 +1236,7 @@ function renderHome(){
     <span>${learned} mots et lettres appris, ${S.total||0} min d’étude au total.</span>
     <button class="link" data-a="replace">Refaire l’examen de niveau</button>
     <button class="link" data-a="reset">Effacer ma progression</button>
+    <span class="credit">Illustrations : Fluent Emoji de Microsoft, licence MIT.</span>
   </footer>`;
 }
 
@@ -1248,7 +1285,7 @@ function renderSession(){
     if(done){
       const t={ok:"Exact",accent:"Exact, mais attention à l’accent",typo:"Presque parfait, une petite faute",ko:s.val.trim()?"Pas tout à fait":"La réponse était"}[s.res];
       fb=`<div class="fb ${s.checked?"ok":"ko"}" role="status"><div><strong>${t}</strong>
-        <div class="fb-word">${PIC[w.gr]?`<span class="fbp" aria-hidden="true">${PIC[w.gr]}</span> `:""}${G(w.gr)} <span class="tr">${w.tr}</span> : ${w.fr}</div>
+        <div class="fb-word">${picSmall(w)}${G(w.gr)} <span class="tr">${w.tr}</span> : ${w.fr}</div>
         ${s.res!=="ok"&&s.val.trim()?`<p class="yours">Vous avez écrit : ${G(escHTML(s.val))}</p>`:""}</div>
         ${sayBtn(s.say)}<button class="btn wide" data-a="cont">Continuer</button></div>`;
     }
@@ -1451,7 +1488,7 @@ function renderStats(){
   // points faibles
   const missed=Object.entries(S.cards).filter(([id,c])=>c.miss&&ITEMS[id]).sort((a,b)=>b[1].miss-a[1].miss||a[1].box-b[1].box).slice(0,8);
   const weakU=UNITS.filter(u=>typeof S.units[u.id]?.score==="number"&&S.units[u.id].score<.85).sort((a,b)=>S.units[a.id].score-S.units[b.id].score).slice(0,3);
-  const weak=`${missed.length?`<ul class="wlist">${missed.map(([id,c])=>{const w=ITEMS[id];return`<li><button class="wbtn" data-a="say" data-v="${w.say||w.gr}" aria-label="Écouter ${w.tr}">${PIC[w.gr]?`<span class="fbp">${PIC[w.gr]}</span>`:""}<span class="gr" lang="el">${w.gr}</span></button><span class="wfr">${w.fr}</span><span class="wn">${c.miss} erreur${c.miss>1?"s":""}</span></li>`}).join("")}</ul>`
+  const weak=`${missed.length?`<ul class="wlist">${missed.map(([id,c])=>{const w=ITEMS[id];return`<li><button class="wbtn" data-a="say" data-v="${w.say||w.gr}" aria-label="Écouter ${w.tr}">${picSmall(w)}<span class="gr" lang="el">${w.gr}</span></button><span class="wfr">${w.fr}</span><span class="wn">${c.miss} erreur${c.miss>1?"s":""}</span></li>`}).join("")}</ul>`
       :`<p class="muted">Les mots que vous ratez apparaîtront ici, avec le nombre d’erreurs.</p>`}
     ${weakU.length?`<h3 class="sub">Unités les moins réussies</h3><ul class="wlist">${weakU.map(u=>`<li><span class="wfr"><b>${u.id}</b> ${u.t}</span><span class="wn">${pct(S.units[u.id].score)}</span><button class="link" data-a="unit" data-v="${u.id}">Refaire</button></li>`).join("")}</ul>`:""}
     <div class="actions"><button class="btn" data-a="pweak">S’entraîner sur les mots à renforcer</button></div>`;
